@@ -13,16 +13,14 @@ import type { NavItem } from "@/types"
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
 	const { isCurrentOrParentUrl } = useCurrentUrl()
-	const { isMobile, setOpen, setOpenMobile } = useSidebar()
+	const { isMobile, setOpenMobile } = useSidebar()
 
+	// Only the phone sheet closes after a click; on larger screens the
+	// sidebar stays as the user left it.
 	function closeSidebar(): void {
 		if (isMobile) {
 			setOpenMobile(false)
-
-			return
 		}
-
-		setOpen(false)
 	}
 
 	return (

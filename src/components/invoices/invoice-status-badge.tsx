@@ -1,10 +1,12 @@
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
+// Soft tints in the same colours the dashboard and summary cards use.
 const STATUS_CLASSES: Record<string, string> = {
-	not_paid: "bg-red-600 text-white",
-	partially_paid: "bg-yellow-500 text-gray-900",
-	paid: "bg-green-600 text-white",
+	not_paid: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+	partially_paid: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+	paid: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+	overpaid: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
 }
 
 export const INVOICE_STATUSES = [
@@ -32,8 +34,8 @@ export function InvoiceStatusBadge({
 	return (
 		<Badge
 			className={cn(
-				"rounded px-3 py-1 whitespace-nowrap",
-				STATUS_CLASSES[status ?? ""] ?? "bg-gray-600 text-white",
+				"border-transparent",
+				STATUS_CLASSES[status ?? ""] ?? "bg-muted text-muted-foreground",
 				className
 			)}>
 			{invoiceStatusLabel(status)}

@@ -133,7 +133,7 @@ export default function ViewInvoice() {
 								</h2>
 								<InvoiceStatusBadge
 									status={invoice.status}
-									className="px-4 py-2"
+									className="px-3 py-1 text-sm"
 								/>
 							</div>
 						</div>
