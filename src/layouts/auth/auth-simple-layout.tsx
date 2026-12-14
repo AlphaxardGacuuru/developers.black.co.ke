@@ -1,5 +1,6 @@
 import { Link } from "@/components/ui/link"
 import AppLogoIcon from "@/components/app-logo-icon"
+import LegalLinks from "@/components/legal/legal-links"
 import { Card, CardContent } from "@/components/ui/card"
 import type { AuthLayoutProps } from "@/types"
 
@@ -51,6 +52,8 @@ export default function AuthSimpleLayout({
 						{children}
 					</CardContent>
 				</Card>
+
+				<LegalLinks className="relative mt-6" />
 			</div>
 		</div>
 	)

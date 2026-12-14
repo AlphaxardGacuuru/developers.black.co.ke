@@ -1514,6 +1514,18 @@ const Home = () => {
 							&copy; 2024 Black Developers. All rights reserved. | Designed &
 							Developed by Alphaxard Gacuuru
 						</p>
+						<p className="mt-4 space-x-4 text-sm text-muted-foreground">
+							<Link
+								href="/terms"
+								className="hover:text-foreground transition-colors">
+								Terms of Service
+							</Link>
+							<Link
+								href="/privacy"
+								className="hover:text-foreground transition-colors">
+								Privacy Policy
+							</Link>
+						</p>
 					</div>
 				</div>
 			</footer>

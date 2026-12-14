@@ -3,6 +3,7 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import InputError from "@/components/input-error"
+import TermsConsent from "@/components/legal/terms-consent"
 import PasswordInput from "@/components/password-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -27,16 +28,27 @@ export default function Register() {
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
 	const [passwordConfirmation, setPasswordConfirmation] = useState("")
+	const [termsAccepted, setTermsAccepted] = useState(false)
 	const [errors, setErrors] = useState<Record<string, string>>({})
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
+
+		if (!termsAccepted) {
+			setErrors({
+				terms:
+					"Please accept the Terms of Service and Privacy Policy to continue.",
+			})
+
+			return
+		}
 
 		register({
 			name,
 			email,
 			password,
 			password_confirmation: passwordConfirmation,
+			terms: termsAccepted,
 			setErrors: (errors) => setErrors(firstErrors(errors)),
 		})
 	}
@@ -119,10 +131,22 @@ export default function Register() {
 					</div>
 					{/* Confirm Password End */}
 
+					{/* Terms Start */}
+					<TermsConsent
+						checked={termsAccepted}
+						onCheckedChange={(checked) => {
+							setTermsAccepted(checked)
+							setErrors((current) => ({ ...current, terms: "" }))
+						}}
+						error={errors.terms}
+						tabIndex={5}
+					/>
+					{/* Terms End */}
+
 					<Button
 						type="submit"
 						className="mt-2 w-full"
-						tabIndex={5}
+						tabIndex={6}
 						disabled={authLoading}
 						data-test="register-user-button">
 						Create account
@@ -136,7 +160,7 @@ export default function Register() {
 						href="/login"
 						variant="text"
 						size="none"
-						tabIndex={6}>
+						tabIndex={7}>
 						Log in
 					</Link>
 				</div>
