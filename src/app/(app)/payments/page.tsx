@@ -47,8 +47,7 @@ export default function PaymentsIndex() {
 		<>
 			<Head title="Payments" />
 
-			{/* Bottom padding keeps the last row clear of the floating button. */}
-			<div className="flex flex-1 flex-col gap-2 pb-32 md:pb-24">
+			<div className="flex flex-1 flex-col gap-2">
 				{/* Page Header Section Start */}
 				<PageHeader
 					title="Payments"

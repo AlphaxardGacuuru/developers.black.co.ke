@@ -2,16 +2,14 @@
 
 import type { RowSelectionState } from "@tanstack/react-table"
 import { isAxiosError } from "axios"
-import { Plus, Users } from "lucide-react"
+import { Users } from "lucide-react"
 import { useEffect, useState } from "react"
 import { PageHeader } from "@/components/page-header"
 import { StatCard } from "@/components/stat-card"
-import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/ui/data-table"
 import { Input } from "@/components/ui/input"
 import { Link } from "@/components/ui/link"
 import { useApp } from "@/contexts/AppContext"
-import { useFabPosition } from "@/hooks/use-fab-position"
 import Axios from "@/lib/axios"
 import { laravelPagination } from "@/lib/laravel-pagination"
 import { Head, useLayout } from "@/lib/spa"
@@ -22,7 +20,6 @@ type ClientList = Partial<PaginatedResponse<Client>>
 
 export default function ClientsIndex() {
 	const props = useApp()
-	const fabPosition = useFabPosition()
 
 	useLayout({ breadcrumbs: [{ title: "Clients", href: "/clients" }] })
 
@@ -68,28 +65,8 @@ export default function ClientsIndex() {
 		<>
 			<Head title="Clients" />
 
-			{/* Floating Section Start */}
-			<div {...fabPosition}>
-				<Button
-					asChild
-					className="h-14 min-w-14 rounded-full px-4 shadow-lg sm:px-6">
-					<Link
-						href="/clients/create"
-						variant="unstyled"
-						aria-label="Create client"
-						title="Create client">
-						<Plus
-							className="size-8"
-							strokeWidth={1.3}
-						/>
-						<span className="hidden sm:inline">Create client</span>
-					</Link>
-				</Button>
-			</div>
-			{/* Floating Section End */}
 
-			{/* Bottom padding keeps the last row clear of the floating button. */}
-			<div className="flex flex-1 flex-col gap-2 pb-32 md:pb-24">
+			<div className="flex flex-1 flex-col gap-2">
 				{/* Page Header Section Start */}
 				<PageHeader
 					title="Clients"
@@ -138,6 +115,8 @@ export default function ClientsIndex() {
 				{/* Clients Table Section Start */}
 				<div className="rounded-2xl border bg-card p-4 shadow-xs">
 					<DataTable<Client, unknown>
+						createHref="/clients/create"
+						createLabel="Create client"
 						columns={[
 							{
 								accessorKey: "",

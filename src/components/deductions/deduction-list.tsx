@@ -4,15 +4,12 @@ import type { AxiosError } from "axios"
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table"
 import type { Dispatch, SetStateAction } from "react"
 import { useState } from "react"
-import { Banknote, FileMinus, Plus } from "lucide-react"
+import { Banknote, FileMinus } from "lucide-react"
 import { StatCard } from "@/components/stat-card"
-import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/ui/data-table"
 import { Input } from "@/components/ui/input"
-import { Link } from "@/components/ui/link"
 import { SelectField, SelectItem } from "@/components/ui/select"
 import { useApp } from "@/contexts/AppContext"
-import { useFabPosition } from "@/hooks/use-fab-position"
 import Axios from "@/lib/axios"
 import { laravelPagination } from "@/lib/laravel-pagination"
 import { toast } from "@/lib/toast"
@@ -56,7 +53,6 @@ const toSelect = (value: string): string => value || ALL
 
 export default function DeductionList(props: Props) {
 	const app = useApp()
-	const fabPosition = useFabPosition()
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
 	const onDeleteDeduction = (deductionId: Deduction["id"] | (string | number)[]) => {
@@ -126,25 +122,6 @@ export default function DeductionList(props: Props) {
 
 	return (
 		<>
-			{/* Floating Section Start */}
-			<div {...fabPosition}>
-				<Button
-					asChild
-					className="h-14 min-w-14 rounded-full px-4 shadow-lg sm:px-6">
-					<Link
-						href="/deductions/create"
-						variant="unstyled"
-						aria-label="Create deduction"
-						title="Create deduction">
-						<Plus
-							className="size-8"
-							strokeWidth={1.3}
-						/>
-						<span className="hidden sm:inline">Create deduction</span>
-					</Link>
-				</Button>
-			</div>
-			{/* Floating Section End */}
 
 			{/* Summary Cards Start */}
 			<div className="grid gap-3 sm:grid-cols-2">
@@ -299,6 +276,8 @@ export default function DeductionList(props: Props) {
 			{/* Deductions Table Section Start */}
 			<div className="rounded-2xl border bg-card p-4 shadow-xs">
 				<DataTable
+					createHref="/deductions/create"
+					createLabel="Create deduction"
 					columns={columns}
 					data={props.deductions.data ?? []}
 					emptyMessage={app.loadingItems > 0 ? "Loading…" : "No deductions yet"}

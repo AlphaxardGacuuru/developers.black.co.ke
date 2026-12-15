@@ -1,17 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Plus } from "lucide-react"
 import CreditNoteList from "@/components/credit-notes/credit-note-list"
 import type {
 	ClientOption,
 	CreditNoteListData,
 } from "@/components/credit-notes/credit-note-list"
 import { PageHeader } from "@/components/page-header"
-import { Button } from "@/components/ui/button"
-import { Link } from "@/components/ui/link"
 import { useApp } from "@/contexts/AppContext"
-import { useFabPosition } from "@/hooks/use-fab-position"
 import { Head, useLayout } from "@/lib/spa"
 
 export default function CreditNotesIndex() {
@@ -20,7 +16,6 @@ export default function CreditNotesIndex() {
 	})
 
 	const props = useApp()
-	const fabPosition = useFabPosition()
 
 	const [creditNotes, setCreditNotes] = useState<CreditNoteListData>(() =>
 		props.getLocalStorage<CreditNoteListData>("creditNotes", {
@@ -51,28 +46,8 @@ export default function CreditNotesIndex() {
 		<>
 			<Head title="Credit Notes" />
 
-			{/* Floating Section Start */}
-			<div {...fabPosition}>
-				<Button
-					asChild
-					className="h-14 min-w-14 rounded-full px-4 shadow-lg sm:px-6">
-					<Link
-						href="/credit-notes/create"
-						variant="unstyled"
-						aria-label="Create credit note"
-						title="Create credit note">
-						<Plus
-							className="size-8"
-							strokeWidth={1.3}
-						/>
-						<span className="hidden sm:inline">Create credit note</span>
-					</Link>
-				</Button>
-			</div>
-			{/* Floating Section End */}
 
-			{/* Bottom padding keeps the last row clear of the floating button. */}
-			<div className="flex flex-1 flex-col gap-2 pb-32 md:pb-24">
+			<div className="flex flex-1 flex-col gap-2">
 				{/* Page Header Section Start */}
 				<PageHeader
 					title="Credit Notes"

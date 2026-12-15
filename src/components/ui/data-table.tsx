@@ -27,6 +27,7 @@ import {
 	ChevronsUpDown,
 	Eye,
 	Pencil,
+	Plus,
 	Trash2,
 } from "lucide-react"
 
@@ -141,6 +142,9 @@ type DataTableProps<TData, TValue> = {
 	getItemLabel?: (row: TData) => string
 	onSortChange?: (sort: ColumnSort | null) => void
 	renderActions?: (row: TData) => ReactNode
+	/** Shows a create link above the table, e.g. "/clients/create". */
+	createHref?: string
+	createLabel?: string
 }
 
 export function DataTable<TData extends { id: string | number }, TValue>({
@@ -157,6 +161,8 @@ export function DataTable<TData extends { id: string | number }, TValue>({
 	getItemLabel,
 	onSortChange,
 	renderActions,
+	createHref,
+	createLabel = "Create",
 }: DataTableProps<TData, TValue>) {
 	const [sorting, setSorting] = useState<SortingState>([])
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -518,6 +524,19 @@ export function DataTable<TData extends { id: string | number }, TValue>({
 
 	return (
 		<div className="relative w-full">
+			{/* Create Link Start */}
+			{createHref && (
+				<div className="flex justify-end">
+					<Link
+						href={createHref}
+						variant="outline">
+						<Plus />
+						{createLabel}
+					</Link>
+				</div>
+			)}
+			{/* Create Link End */}
+
 			{paginationControl}
 			<div className="overflow-x-auto rounded-md border">
 				<Table>

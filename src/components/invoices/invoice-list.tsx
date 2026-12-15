@@ -33,7 +33,6 @@ import { Link } from "@/components/ui/link"
 import { SelectField, SelectItem } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { useApp } from "@/contexts/AppContext"
-import { useFabPosition } from "@/hooks/use-fab-position"
 import Axios from "@/lib/axios"
 import { laravelPagination } from "@/lib/laravel-pagination"
 import { toast } from "@/lib/toast"
@@ -78,7 +77,6 @@ export default function InvoiceList({
 	setFilter,
 }: Props) {
 	const props = useApp()
-	const fabPosition = useFabPosition()
 
 	const [loadingSMS, setLoadingSMS] = useState(false)
 	const [loadingEmail, setLoadingEmail] = useState(false)
@@ -245,25 +243,6 @@ export default function InvoiceList({
 
 	return (
 		<>
-			{/* Floating Section Start */}
-			<div {...fabPosition}>
-				<Button
-					asChild
-					className="h-14 min-w-14 rounded-full px-4 shadow-lg sm:px-6">
-					<Link
-						href="/invoices/create"
-						variant="unstyled"
-						aria-label="Create invoice"
-						title="Create invoice">
-						<Plus
-							className="size-8"
-							strokeWidth={1.3}
-						/>
-						<span className="hidden sm:inline">Create invoice</span>
-					</Link>
-				</Button>
-			</div>
-			{/* Floating Section End */}
 
 			{/* Send Invoice Dialog Start */}
 			<Dialog
@@ -463,6 +442,8 @@ export default function InvoiceList({
 			{/* Invoices Table Section Start */}
 			<div className="rounded-2xl border bg-card p-4">
 				<DataTable
+					createHref="/invoices/create"
+					createLabel="Create invoice"
 					rowSelection={rowSelection}
 					setRowSelection={setRowSelection}
 					columns={columns}

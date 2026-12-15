@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from "react"
 import { useState } from "react"
 import type { RowSelectionState } from "@tanstack/react-table"
 import { format } from "date-fns"
-import { Banknote, Mail, MessageSquare, Plus, Send, Wallet } from "lucide-react"
+import { Banknote, Mail, MessageSquare, Send, Wallet } from "lucide-react"
 import { StatCard } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/ui/data-table"
@@ -16,11 +16,9 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Link } from "@/components/ui/link"
 import { SelectField, SelectItem } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { useApp } from "@/contexts/AppContext"
-import { useFabPosition } from "@/hooks/use-fab-position"
 import Axios from "@/lib/axios"
 import { laravelPagination } from "@/lib/laravel-pagination"
 import { toast } from "@/lib/toast"
@@ -62,7 +60,6 @@ export function PaymentList({
 	setFilter,
 }: Props) {
 	const props = useApp()
-	const fabPosition = useFabPosition()
 
 	const [loadingSMS, setLoadingSMS] = useState(false)
 	const [loadingEmail, setLoadingEmail] = useState(false)
@@ -153,25 +150,6 @@ export function PaymentList({
 
 	return (
 		<>
-			{/* Floating Section Start */}
-			<div {...fabPosition}>
-				<Button
-					asChild
-					className="h-14 min-w-14 rounded-full px-4 shadow-lg sm:px-6">
-					<Link
-						href="/payments/create"
-						variant="unstyled"
-						aria-label="Create payment"
-						title="Create payment">
-						<Plus
-							className="size-8"
-							strokeWidth={1.3}
-						/>
-						<span className="hidden sm:inline">Create payment</span>
-					</Link>
-				</Button>
-			</div>
-			{/* Floating Section End */}
 
 			{/* Send Receipt Dialog Start */}
 			<Dialog
@@ -343,6 +321,8 @@ export function PaymentList({
 			{/* Payments Table Section Start */}
 			<div className="rounded-2xl border bg-card p-4 shadow-xs">
 				<DataTable<PaymentRow, unknown>
+					createHref="/payments/create"
+					createLabel="Create payment"
 					rowSelection={rowSelection}
 					setRowSelection={setRowSelection}
 					columns={[

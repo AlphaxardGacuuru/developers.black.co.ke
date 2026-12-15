@@ -202,6 +202,8 @@ export default function CreditNoteList(props: Props) {
 			{/* Credit Notes Table Section Start */}
 			<div className="rounded-2xl border bg-card p-4 shadow-xs">
 				<DataTable
+					createHref="/credit-notes/create"
+					createLabel="Create credit note"
 					columns={[
 						{
 							id: "index",
