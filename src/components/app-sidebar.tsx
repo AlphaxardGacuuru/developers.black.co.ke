@@ -61,7 +61,7 @@ export function AppSidebar() {
 		<Sidebar
 			side="right"
 			collapsible="icon"
-			variant="inset">
+			variant="floating">
 			<SidebarHeader>
 				<div className="mt-2 flex items-center gap-2">
 					<SidebarMenu className="min-w-0 flex-1 items-center">

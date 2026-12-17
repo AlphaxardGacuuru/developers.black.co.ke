@@ -8,6 +8,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar"
+import { AVATAR_ALIGNED_ITEM } from "@/components/nav-user"
 import { useCurrentUrl } from "@/hooks/use-current-url"
 import type { NavItem } from "@/types"
 
@@ -36,7 +37,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 						<SidebarMenuButton
 							asChild
 							isActive={isCurrentOrParentUrl(item.href)}
-							className="justify-start"
+							className={`justify-start ${AVATAR_ALIGNED_ITEM}`}
 							tooltip={{ children: item.title }}>
 							<Link
 								href={toUrl(item.href)}
