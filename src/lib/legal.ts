@@ -6,7 +6,7 @@ export const LEGAL = {
 	appName: "Black Developers",
 	operator: "Black",
 	website: "https://developers.black.co.ke",
-	lastUpdated: "13 December 2026",
+	lastUpdated: "25 December 2026",
 	privacyEmail: "privacy@black.co.ke",
-	supportEmail: "al@black.co.ke",
+	supportEmail: "al@developers.black.co.ke",
 }

@@ -186,7 +186,7 @@ export default function ViewPayment() {
 							<div className="text-right text-foreground print:text-gray-900">
 								<h3 className="mb-2 text-xl">Black Developers</h3>
 								<div className="text-sm text-muted-foreground print:text-gray-700">
-									<div>Email: al@black.co.ke</div>
+									<div>Email: al@developers.black.co.ke</div>
 									<div>Phone: +254 700 364446</div>
 								</div>
 							</div>

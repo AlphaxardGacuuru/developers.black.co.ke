@@ -32,7 +32,7 @@ export function ContactSection() {
 				{/* Start a project */}
 				<div
 					data-reveal
-					className="flex flex-col justify-between rounded-[2rem] bg-foreground p-10 text-background sm:p-14">
+					className="flex min-w-0 flex-col justify-between rounded-[2rem] bg-foreground p-10 text-background sm:p-14">
 					<div>
 						<p className="mb-4 text-sm font-semibold tracking-widest text-background/60 uppercase">
 							Get in touch
@@ -57,7 +57,7 @@ export function ContactSection() {
 				<div
 					data-reveal
 					style={{ "--reveal-delay": "0.1s" } as CSSProperties}
-					className="flex flex-col gap-6">
+					className="flex min-w-0 flex-col gap-6">
 					{/* Lead developer */}
 					<div className="rounded-[2rem] border border-border bg-card p-8">
 						<div className="mb-4 flex items-center gap-4">
@@ -89,7 +89,7 @@ export function ContactSection() {
 									</span>
 									<span className="min-w-0">
 										<span className="block text-sm text-muted-foreground">{method.label}</span>
-										<span className="block truncate font-medium text-foreground">
+										<span className="block font-medium [overflow-wrap:anywhere] text-foreground">
 											{method.value}
 										</span>
 									</span>

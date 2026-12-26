@@ -303,7 +303,7 @@ export const BLACK_APPS: Project[] = [
 ]
 
 export const CONTACT = {
-	email: "al@black.co.ke",
+	email: "al@developers.black.co.ke",
 	phone: "0700 364 446",
 	phoneHref: "tel:+254700364446",
 	whatsappHref: "https://wa.me/254700364446",
