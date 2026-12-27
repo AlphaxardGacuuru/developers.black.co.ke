@@ -59,6 +59,12 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      # A production build pointed at the API below, only for the tests.
+      # `next dev` recompiles pages while they run, which breaks them, and has
+      # no service worker for the offline test. Built before the API is checked
+      # out, or the type check would cover its files too.
+      - run: npm run build
+
       # The tests sign in, so they need the API running next to the site
       - uses: actions/checkout@v6
         with:
@@ -90,11 +96,6 @@ jobs:
           timeout 30 sh -c 'until curl -fs -o /dev/null http://localhost:8100/sanctum/csrf-cookie; do sleep 1; done'
 
       - run: npx playwright install --with-deps chromium
-
-      # A production build pointed at the API above, only for the tests.
-      # `next dev` recompiles pages while they run, which breaks them, and has
-      # no service worker for the offline test.
-      - run: npm run build
 
       - name: Start the site
         run: |
