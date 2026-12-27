@@ -21,13 +21,14 @@ export function WorkShowcase() {
 					</h2>
 				</div>
 
-				{/* Panels stack on top of each other as you scroll. Screens too short to
-				fit a whole panel scroll normally, so nothing gets covered unread */}
+				{/* Panels stack on top of each other as you scroll. Panels are compact on
+				phones so each fits the screen. Screens too short to fit a whole panel
+				scroll normally, so nothing gets covered unread */}
 				<div className="flex flex-col gap-[8vh] lg:gap-[12vh]">
 					{FEATURED_PROJECTS.map((project, index) => (
 						<div
 							key={project.id}
-							className="sticky top-(--panel-top) lg:top-(--panel-top-lg) [@media(max-height:640px)]:static"
+							className="sticky top-(--panel-top) lg:top-(--panel-top-lg) max-lg:[@media(max-height:520px)]:static lg:[@media(max-height:640px)]:static"
 							style={
 								{
 									"--panel-top": `${64 + index * 8}px`,
@@ -40,21 +41,21 @@ export function WorkShowcase() {
 								data-tilt="3"
 								data-reveal
 								style={brandStyle(project.brand)}
-								className="group grid scroll-mt-24 items-center gap-10 rounded-[2rem] bg-(--tile-bg) p-8 text-(--tile-fg) no-underline shadow-[0_-20px_60px_rgba(0,0,0,0.25)] sm:p-12 lg:min-h-[70vh] lg:grid-cols-[1.3fr_1fr] lg:p-16">
+								className="group grid scroll-mt-24 items-center gap-10 rounded-[2rem] bg-(--tile-bg) p-6 text-(--tile-fg) no-underline shadow-[0_-20px_60px_rgba(0,0,0,0.25)] sm:p-12 lg:min-h-[70vh] lg:grid-cols-[1.3fr_1fr] lg:p-16">
 								<div>
-									<p className="mb-6 inline-flex rounded-full bg-(--tile-fg)/10 px-3 py-1 text-xs font-semibold tracking-widest text-(--tile-fg) uppercase">
+									<p className="mb-4 inline-flex rounded-full bg-(--tile-fg)/10 px-3 py-1 text-xs font-semibold tracking-widest text-(--tile-fg) uppercase sm:mb-6">
 										{project.sector}
 									</p>
-									<p className="mb-3 text-lg font-medium text-(--tile-muted)">
+									<p className="mb-2 text-base font-medium text-(--tile-muted) sm:mb-3 sm:text-lg">
 										{project.name}
 									</p>
-									<h3 className="mb-6 text-[clamp(32px,4.4vw,60px)] leading-[1.05] font-medium tracking-tight text-balance text-(--tile-fg)">
+									<h3 className="mb-4 text-[26px] leading-[1.05] font-medium tracking-tight text-balance text-(--tile-fg) sm:mb-6 sm:text-[clamp(32px,4.4vw,60px)]">
 										{project.title}
 									</h3>
-									<p className="mb-8 max-w-xl text-lg leading-relaxed text-(--tile-muted)">
+									<p className="mb-5 max-w-xl text-sm leading-relaxed text-(--tile-muted) sm:mb-8 sm:text-lg">
 										{project.text}
 									</p>
-									<div className="space-y-8">
+									<div className="space-y-5 sm:space-y-8">
 										<StackChips stack={project.stack} />
 										{project.href && (
 											<p className="text-base font-medium text-(--tile-fg)">
