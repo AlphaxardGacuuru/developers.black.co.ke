@@ -91,9 +91,14 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
 
+      # A production build pointed at the API above, only for the tests.
+      # `next dev` recompiles pages while they run, which breaks them, and has
+      # no service worker for the offline test.
+      - run: npm run build
+
       - name: Start the site
         run: |
-          npm run dev > dev.log 2>&1 &
+          npx next start -p 3010 > site.log 2>&1 &
           timeout 60 sh -c 'until curl -fs -o /dev/null http://localhost:3010/login; do sleep 1; done'
 
       - name: Test
@@ -101,7 +106,7 @@ jobs:
 
       - name: Show the site's log
         if: failure()
-        run: cat dev.log
+        run: cat site.log
 
   build:
     needs: test
