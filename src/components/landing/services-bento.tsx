@@ -28,7 +28,12 @@ export function ServicesBento() {
 	return (
 		<section
 			id="services"
-			className="scroll-mt-10 px-6 py-24 lg:px-8 lg:py-32">
+			className="relative isolate scroll-mt-10 border-y border-border/60 bg-muted/50 px-6 py-24 lg:px-8 lg:py-32">
+			<div
+				aria-hidden="true"
+				className="landing-pattern landing-pattern-grid"
+			/>
+
 			<div className="mx-auto max-w-7xl">
 				<div
 					data-reveal

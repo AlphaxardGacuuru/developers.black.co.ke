@@ -9,6 +9,11 @@ const HERO_WORD = "Developers"
 export function Hero() {
 	return (
 		<section className="relative isolate flex min-h-[88vh] items-center overflow-hidden px-6 pt-28 pb-20 lg:px-8">
+			<div
+				aria-hidden="true"
+				className="landing-pattern landing-pattern-dots"
+			/>
+
 			{/* Big background word */}
 			<div
 				aria-hidden="true"

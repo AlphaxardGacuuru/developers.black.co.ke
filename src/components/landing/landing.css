@@ -201,6 +201,62 @@
 	translate: 0 0;
 }
 
+/* Section patterns: the wrapper clips, the oversized ::before carries the pattern so it can drift */
+.landing-pattern {
+	position: absolute;
+	inset: 0;
+	z-index: -10;
+	overflow: hidden;
+	pointer-events: none;
+	--pattern-ink: color-mix(in oklch, var(--foreground) 14%, transparent);
+}
+
+.landing-pattern::before {
+	content: "";
+	position: absolute;
+	inset: -10% 0;
+	mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 75%);
+}
+
+.landing-pattern-dots::before {
+	background-image: radial-gradient(var(--pattern-ink) 1px, transparent 1.5px);
+	background-size: 24px 24px;
+}
+
+.landing-pattern-grid::before {
+	background-image:
+		linear-gradient(var(--pattern-ink) 1px, transparent 1px),
+		linear-gradient(90deg, var(--pattern-ink) 1px, transparent 1px);
+	background-size: 56px 56px;
+}
+
+/* Fade the pattern in and let it drift as its section scrolls past (where supported) */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.landing-pattern::before {
+			animation: landing-pattern-drift linear both;
+			animation-timeline: view();
+		}
+	}
+}
+
+@keyframes landing-pattern-drift {
+	0% {
+		opacity: 0;
+		translate: 0 -40px;
+	}
+
+	30%,
+	70% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+		translate: 0 40px;
+	}
+}
+
 /* Hero */
 .landing-hero-letter {
 	display: inline-block;

@@ -6,7 +6,7 @@ export function BlackApps() {
 	return (
 		<section
 			id="products"
-			className="scroll-mt-10 px-6 py-24 lg:px-8 lg:py-32">
+			className="scroll-mt-10 border-y border-border/60 bg-muted/50 px-6 py-24 lg:px-8 lg:py-32">
 			<div className="mx-auto max-w-7xl">
 				<div
 					data-reveal
