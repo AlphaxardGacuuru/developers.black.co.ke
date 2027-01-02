@@ -1,5 +1,6 @@
 "use client"
 
+import { Repeat } from "lucide-react"
 import { useEffect, useState } from "react"
 import InvoiceList from "@/components/invoices/invoice-list"
 import type {
@@ -7,6 +8,7 @@ import type {
 	InvoiceListResponse,
 } from "@/components/invoices/invoice-list"
 import { PageHeader } from "@/components/page-header"
+import { Link } from "@/components/ui/link"
 import { useApp } from "@/contexts/AppContext"
 import { Head, useLayout } from "@/lib/spa"
 
@@ -54,8 +56,14 @@ export default function Invoices() {
 				{/* Page Header Section Start */}
 				<PageHeader
 					title="Invoices"
-					description="Bill clients, send invoices by email and track what's been paid."
-				/>
+					description="Bill clients, send invoices by email and track what's been paid.">
+					<Link
+						href="/recurring-invoices"
+						variant="outline">
+						<Repeat />
+						Recurring
+					</Link>
+				</PageHeader>
 				{/* Page Header Section End */}
 
 				{/* Invoices Content Section Start */}

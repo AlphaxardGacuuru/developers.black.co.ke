@@ -2,7 +2,7 @@
 
 import { isAxiosError } from "axios"
 import { format } from "date-fns"
-import { ArrowLeft, Printer } from "lucide-react"
+import { ArrowLeft, Copy, Printer } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import AppLogoIcon from "@/components/app-logo-icon"
@@ -97,13 +97,24 @@ export default function ViewInvoice() {
 						</Link>
 					</Button>
 
-					<Button
-						type="button"
-						onClick={printInvoice}
-						disabled={!invoice}>
-						<Printer />
-						Print
-					</Button>
+					<div className="flex items-center gap-2">
+						{/* Duplicate Start */}
+						<Link
+							href={`/invoices/${id}/duplicate`}
+							variant="outline">
+							<Copy />
+							Duplicate
+						</Link>
+						{/* Duplicate End */}
+
+						<Button
+							type="button"
+							onClick={printInvoice}
+							disabled={!invoice}>
+							<Printer />
+							Print
+						</Button>
+					</div>
 				</div>
 				{/* Actions Section End */}
 

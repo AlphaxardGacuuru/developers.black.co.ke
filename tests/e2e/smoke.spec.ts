@@ -5,6 +5,8 @@ const PAGES = [
 	"/dashboard",
 	"/clients",
 	"/invoices",
+	"/recurring-invoices",
+	"/recurring-invoices/create",
 	"/payments",
 	"/credit-notes",
 	"/deductions",

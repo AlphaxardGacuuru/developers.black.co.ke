@@ -1,15 +1,18 @@
 "use client"
 
 import { isAxiosError } from "axios"
-import { ArrowLeft, Plus, X } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import InputError from "@/components/input-error"
+import InvoiceItemsFields, {
+	invoiceTotals,
+	toFormItems,
+} from "@/components/invoices/invoice-items-fields"
+import type { FormItem } from "@/components/invoices/invoice-items-fields"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { DatePicker, formatLocalDate } from "@/components/ui/date-picker"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Link } from "@/components/ui/link"
 import { SelectField, SelectItem } from "@/components/ui/select"
@@ -19,47 +22,31 @@ import Axios from "@/lib/axios"
 import { toast } from "@/lib/toast"
 import type { Client, Invoice } from "@/types"
 
-type FormItem = {
-	item: string
-	description: string
-	quantity: number | string
-	rate: number | string
-	amount: number
-}
-
 const DEFAULT_TERMS = "Payment is due within 30 days of invoice date."
-
-const emptyItem = (): FormItem => ({
-	item: "",
-	description: "",
-	quantity: 1,
-	rate: 0,
-	amount: 0,
-})
 
 const textareaClassName =
 	"flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
-// Format currency with commas
-export const formatCurrency = (amount: number): string =>
-	amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-
-const itemAmount = (quantity: number | string, rate: number | string): number =>
-	(parseFloat(String(quantity)) || 0) * (parseFloat(String(rate)) || 0)
-
 /**
  * The invoice form shared by the create and edit pages: client, dates, line
  * items, 5% withholding tax, notes and terms. With `invoiceId` it loads that
- * invoice and saves with PUT; without, it creates one with POST.
+ * invoice and saves with PUT; without, it creates one with POST. With
+ * `duplicateId` it creates a new invoice pre-filled from that one, dated today.
  */
-export default function InvoiceForm({ invoiceId }: { invoiceId?: string }) {
+export default function InvoiceForm({
+	invoiceId,
+	duplicateId,
+}: {
+	invoiceId?: string
+	duplicateId?: string
+}) {
 	const props = useApp()
 	const router = useRouter()
 	const isEditing = Boolean(invoiceId)
 
 	const [clients, setClients] = useState<Client[]>([])
 	const [loading, setLoading] = useState(false)
-	const [loadingInvoice, setLoadingInvoice] = useState(isEditing)
+	const [loadingInvoice, setLoadingInvoice] = useState(Boolean(invoiceId ?? duplicateId))
 	const [errors, setErrors] = useState<Record<string, unknown>>({})
 
 	const [clientId, setClientId] = useState("")
@@ -67,7 +54,7 @@ export default function InvoiceForm({ invoiceId }: { invoiceId?: string }) {
 	const [dueDate, setDueDate] = useState("")
 	const [notes, setNotes] = useState("")
 	const [terms, setTerms] = useState(DEFAULT_TERMS)
-	const [invoiceItems, setInvoiceItems] = useState<FormItem[]>([emptyItem()])
+	const [invoiceItems, setInvoiceItems] = useState<FormItem[]>(toFormItems())
 	const [applyWithholdingTax, setApplyWithholdingTax] = useState(false)
 
 	useEffect(() => {
@@ -78,79 +65,42 @@ export default function InvoiceForm({ invoiceId }: { invoiceId?: string }) {
 			const defaultDueDate = new Date()
 			defaultDueDate.setDate(defaultDueDate.getDate() + 30)
 			setDueDate(formatLocalDate(defaultDueDate))
+		}
 
+		const sourceId = invoiceId ?? duplicateId
+
+		if (!sourceId) {
 			return
 		}
 
-		Axios.get<{
-			data: Omit<Invoice, "invoiceItems"> & { invoiceItems: Partial<FormItem>[] }
-		}>(
-			`/api/invoices/${invoiceId}`
-		)
+		Axios.get<{ data: Invoice }>(`/api/invoices/${sourceId}`)
 			.then((res) => {
 				const invoice = res.data.data
 
+				// A duplicate keeps today's dates
+				if (invoiceId) {
+					setIssueDate(invoice.issueDate || formatLocalDate(new Date()))
+					setDueDate(invoice.dueDate || "")
+				}
+
 				setClientId(String(invoice.clientId ?? ""))
-				setIssueDate(invoice.issueDate || formatLocalDate(new Date()))
-				setDueDate(invoice.dueDate || "")
 				setNotes(invoice.notes || "")
 				setTerms(invoice.terms || DEFAULT_TERMS)
-
-				if (invoice.invoiceItems?.length > 0) {
-					setInvoiceItems(
-						invoice.invoiceItems.map((item) => ({
-							item: item.item || "",
-							description: item.description || "",
-							quantity: parseFloat(String(item.quantity)) || 1,
-							rate: parseFloat(String(item.rate)) || 0,
-							amount: parseFloat(String(item.amount)) || 0,
-						}))
-					)
-				}
-
+				setInvoiceItems(toFormItems(invoice.invoiceItems))
 				setApplyWithholdingTax(parseFloat(String(invoice.withholdingTax)) > 0)
 			})
-			.finally(() => setLoadingInvoice(false))
-	}, [invoiceId])
-
-	const updateInvoiceItem = (
-		index: number,
-		field: keyof Omit<FormItem, "amount">,
-		value: string
-	) => {
-		setInvoiceItems((current) =>
-			current.map((item, i) => {
-				if (i !== index) {
-					return item
+			.catch((error: unknown) => {
+				if (isAxiosError(error)) {
+					props.getErrors(error)
 				}
-
-				const updated = { ...item, [field]: value }
-
-				// Recalculate amount if quantity or rate changes
-				if (field === "quantity" || field === "rate") {
-					updated.amount = itemAmount(updated.quantity, updated.rate)
-				}
-
-				return updated
 			})
-		)
-	}
+			.finally(() => setLoadingInvoice(false))
+	}, [invoiceId, duplicateId])
 
-	const addInvoiceItem = () =>
-		setInvoiceItems((current) => [...current, emptyItem()])
-
-	const removeInvoiceItem = (index: number) => {
-		if (invoiceItems.length > 1) {
-			setInvoiceItems((current) => current.filter((_, i) => i !== index))
-		}
-	}
-
-	const subtotal = invoiceItems.reduce(
-		(sum, item) => sum + (Number(item.amount) || 0),
-		0
+	const { withholdingTax, total } = invoiceTotals(
+		invoiceItems,
+		applyWithholdingTax
 	)
-	const withholdingTax = applyWithholdingTax ? subtotal * 0.05 : 0
-	const total = subtotal - withholdingTax
 
 	const fieldError = (field: string) => props.getFieldError(errors[field])
 
@@ -251,152 +201,13 @@ export default function InvoiceForm({ invoiceId }: { invoiceId?: string }) {
 				{/* Due Date End */}
 			</div>
 
-			{/* Invoice Items Section Start */}
-			<div className="space-y-4">
-				<div className="flex items-center justify-between">
-					<h3 className="text-lg font-semibold">Invoice Items</h3>
-					<Button
-						type="button"
-						variant="outline"
-						onClick={addInvoiceItem}>
-						<Plus />
-						Add Item
-					</Button>
-				</div>
-
-				<div className="space-y-3">
-					{invoiceItems.map((item, index) => (
-						<div
-							key={index}
-							className="grid grid-cols-12 gap-3 rounded-xl border bg-card p-4">
-							{/* Item Start */}
-							<div className="col-span-12 md:col-span-3">
-								<Input
-									type="text"
-									label="Item"
-									value={item.item}
-									onChange={(e) =>
-										updateInvoiceItem(index, "item", e.target.value)
-									}
-									error={fieldError(`invoiceItems.${index}.item`)}
-									required
-								/>
-							</div>
-							{/* Item End */}
-
-							{/* Description Start */}
-							<div className="col-span-12 md:col-span-4">
-								<Input
-									type="text"
-									label="Description"
-									value={item.description}
-									onChange={(e) =>
-										updateInvoiceItem(index, "description", e.target.value)
-									}
-									error={fieldError(`invoiceItems.${index}.description`)}
-								/>
-							</div>
-							{/* Description End */}
-
-							{/* Quantity Start */}
-							<div className="col-span-6 md:col-span-2">
-								<Input
-									type="number"
-									label="Quantity"
-									min="0"
-									step="0.01"
-									value={item.quantity}
-									onChange={(e) =>
-										updateInvoiceItem(index, "quantity", e.target.value)
-									}
-									error={fieldError(`invoiceItems.${index}.quantity`)}
-									required
-								/>
-							</div>
-							{/* Quantity End */}
-
-							{/* Rate Start */}
-							<div className="col-span-6 md:col-span-3">
-								<Input
-									type="number"
-									label="Rate (KES)"
-									min="0"
-									step="0.01"
-									value={item.rate}
-									onChange={(e) =>
-										updateInvoiceItem(index, "rate", e.target.value)
-									}
-									error={fieldError(`invoiceItems.${index}.rate`)}
-									required
-								/>
-							</div>
-							{/* Rate End */}
-
-							<div className="col-span-12 flex items-center justify-between gap-3">
-								<p className="text-sm text-muted-foreground">
-									Amount:{" "}
-									<span className="font-medium text-foreground">
-										KES {formatCurrency(item.amount)}
-									</span>
-								</p>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label="Remove item"
-									onClick={() => removeInvoiceItem(index)}
-									disabled={invoiceItems.length === 1}
-									className="hover:text-destructive">
-									<X />
-								</Button>
-							</div>
-						</div>
-					))}
-				</div>
-			</div>
-			{/* Invoice Items Section End */}
-
-			{/* Totals Section Start */}
-			<div className="flex justify-end">
-				<div className="w-full space-y-3 md:w-96">
-					<div className="flex items-center justify-between px-4 py-2 text-muted-foreground">
-						<span>Subtotal:</span>
-						<span>KES {formatCurrency(subtotal)}</span>
-					</div>
-
-					{/* Withholding Tax Start */}
-					<div className="flex items-center justify-between rounded-xl border px-4 py-2">
-						<div className="flex items-center gap-3">
-							<Checkbox
-								id="withholdingTax"
-								checked={applyWithholdingTax}
-								onCheckedChange={(checked) =>
-									setApplyWithholdingTax(checked === true)
-								}
-							/>
-							<Label
-								htmlFor="withholdingTax"
-								className="cursor-pointer text-sm text-muted-foreground">
-								Withholding Tax (5%)
-							</Label>
-						</div>
-						{applyWithholdingTax && (
-							<span className="ml-3 text-sm whitespace-nowrap text-red-500">
-								- KES {formatCurrency(withholdingTax)}
-							</span>
-						)}
-					</div>
-					{/* Withholding Tax End */}
-
-					<div className="flex items-center justify-between rounded-xl border bg-muted/40 px-4 py-3">
-						<span className="text-lg">Total:</span>
-						<span className="text-xl font-semibold">
-							KES {formatCurrency(total)}
-						</span>
-					</div>
-				</div>
-			</div>
-			{/* Totals Section End */}
+			<InvoiceItemsFields
+				invoiceItems={invoiceItems}
+				setInvoiceItems={setInvoiceItems}
+				applyWithholdingTax={applyWithholdingTax}
+				setApplyWithholdingTax={setApplyWithholdingTax}
+				fieldError={fieldError}
+			/>
 
 			<div className="grid gap-6 md:grid-cols-2">
 				{/* Notes Start */}
